@@ -1,28 +1,26 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/prediction_entry.dart';
+import 'auth_service.dart';
 
 class HistoryService {
-  static const _kHistory = 'prediction_history';
-
-  static Future<List<PredictionEntry>> getAll() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kHistory);
-    if (raw == null || raw.isEmpty) return [];
-    final list = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
-    return list.map(PredictionEntry.fromJson).toList();
-  }
+  static final _db = FirebaseFirestore.instance;
 
   static Future<void> add(PredictionEntry entry) async {
-    final prefs = await SharedPreferences.getInstance();
-    final current = await getAll();
-    current.insert(0, entry);
-    final raw = jsonEncode(current.map((e) => e.toJson()).toList());
-    await prefs.setString(_kHistory, raw);
+    await _db
+        .collection('users')
+        .doc(AuthService.uid)
+        .collection('predictions')
+        .add(entry.toJson());
   }
 
-  static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_kHistory);
+  static Future<List<PredictionEntry>> getAll() async {
+    final snap = await _db
+        .collection('users')
+        .doc(AuthService.uid)
+        .collection('predictions')
+        .orderBy('date', descending: true)
+        .get();
+
+    return snap.docs.map((d) => PredictionEntry.fromJson(d.data())).toList();
   }
 }

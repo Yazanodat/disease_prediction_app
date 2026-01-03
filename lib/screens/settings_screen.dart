@@ -5,15 +5,17 @@ import '../services/auth_service.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  static const _blue = Color(0xFF2563FF);
+
   Future<void> _logout(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dCtx) => AlertDialog(
         title: const Text('Logout'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(_, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(_, true), child: const Text('Yes, Logout')),
+          TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Yes, Logout')),
         ],
       ),
     );
@@ -28,23 +30,92 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+              const SizedBox(height: 18),
+
+              // Back + Title centered
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                    ),
+                  ),
+                  const Text(
+                    'Settings',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: _blue,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 26),
+
+              // Logout (first)
+              _SettingsRow(
+                icon: Icons.person_outline,
+                title: 'Logout',
+                onTap: () => _logout(context),
+              ),
+
+              const SizedBox(height: 22),
+
+              // Password manager (second)
+              _SettingsRow(
+                icon: Icons.key_outlined,
+                title: 'Password Manager',
+                onTap: () => Navigator.pushNamed(context, AppRoutes.passwordManager),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  static const _blue = Color(0xFF2563FF);
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
           children: [
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: const Text('Password Manager'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.pushNamed(context, AppRoutes.passwordManager),
+            Icon(icon, color: _blue, size: 26),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black),
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Logout'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _logout(context),
-            ),
+            const Icon(Icons.chevron_right, color: _blue, size: 28),
           ],
         ),
       ),

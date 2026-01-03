@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "46089046118",
+    "project_id": "disease-prediction-bbfa1",
+    "storage_bucket": "disease-prediction-bbfa1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:46089046118:android:92013e2ae5ac859e0bc5a7",
+        "android_client_info": {
+          "package_name": "com.example.disease_prediction_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbqZNf5zr1KN6ZNV_ZYy5Rf7hueAmc-JI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

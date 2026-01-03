@@ -13,18 +13,12 @@ class HeartFormScreen extends StatefulWidget {
 class _HeartFormScreenState extends State<HeartFormScreen> {
   final _form = GlobalKey<FormState>();
 
+  // ✅ بس العمر
   final age = TextEditingController(text: '30');
-  final systolic = TextEditingController(text: '120');
-  final diastolic = TextEditingController(text: '80');
-  final heartRate = TextEditingController(text: '72');
-  final cholesterol = TextEditingController(text: '180');
-  final exerciseHours = TextEditingController(text: '4');
-  final stress = TextEditingController(text: '3');
 
   bool smoking = false;
   bool familyHistory = false;
   bool alcohol = false;
-
   String gender = 'Male';
 
   static const _blue = Color(0xFF2563FF);
@@ -40,8 +34,16 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
   Future<void> _predict() async {
     if (!(_form.currentState?.validate() ?? false)) return;
 
-    final base = int.tryParse(age.text) ?? 30;
-    int pct = min(100, max(0, (base + (smoking ? 20 : 0) + (familyHistory ? 15 : 0) + (alcohol ? 10 : 0))));
+    int pct = 0;
+
+    // ✅ الحساب يعتمد على العمر + سويتشات
+    final a = int.tryParse(age.text) ?? 30;
+    pct += (a ~/ 2);
+
+    if (smoking) pct += 20;
+    if (familyHistory) pct += 15;
+    if (alcohol) pct += 10;
+
     pct = min(100, max(0, pct + Random().nextInt(15) - 7));
 
     final label = _riskLabel(pct);
@@ -130,6 +132,12 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
   }
 
   @override
+  void dispose() {
+    age.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -142,7 +150,7 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
               children: [
                 const SizedBox(height: 18),
 
-                // Back + Title + Settings icon (مثل فيقما)
+                // Back + Title + Settings
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -173,34 +181,11 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
+                      // ✅ بس العمر
                       _label('Age'),
                       _field(c: age),
 
-                      const SizedBox(height: 10),
-                      _label('Systolic Blood Pressure'),
-                      _field(c: systolic),
-
-                      const SizedBox(height: 10),
-                      _label('Diastolic Blood Pressure'),
-                      _field(c: diastolic),
-
-                      const SizedBox(height: 10),
-                      _label('Heart Rate'),
-                      _field(c: heartRate),
-
-                      const SizedBox(height: 10),
-                      _label('Cholesterol'),
-                      _field(c: cholesterol),
-
-                      const SizedBox(height: 10),
-                      _label('Exercise Hours Per Week'),
-                      _field(c: exerciseHours),
-
-                      const SizedBox(height: 10),
-                      _label('Stress Level'),
-                      _field(c: stress),
-
-                      const SizedBox(height: 8),
+                      // سويتشات
                       _switchRow('Smoking', smoking, (v) => setState(() => smoking = v)),
                       _switchRow('Family History', familyHistory, (v) => setState(() => familyHistory = v)),
                       _switchRow('Alcohol', alcohol, (v) => setState(() => alcohol = v)),
@@ -208,7 +193,7 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
                       const SizedBox(height: 14),
                       const Text('Gender', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       _radio('Male', 'Male'),
-                      _radio('Fmale', 'Female'),
+                      _radio('Female', 'Female'),
 
                       const SizedBox(height: 18),
                     ],
@@ -240,3 +225,4 @@ class _HeartFormScreenState extends State<HeartFormScreen> {
     );
   }
 }
+

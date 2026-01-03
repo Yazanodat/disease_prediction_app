@@ -33,7 +33,7 @@ class AppRoutes {
         welcome: (_) => const WelcomeScreen(),
         login: (_) => const LoginScreen(),
         signup: (_) => const SignupScreen(),
-        home: (_) => const HomeScreen(),
+        home: (_) => const HomeScreenNew(),
         selectDisease: (_) => const SelectDiseaseScreen(),
         selectVitamin: (_) => const VitaminSelectScreen(),
         heartForm: (_) => const HeartFormScreen(),

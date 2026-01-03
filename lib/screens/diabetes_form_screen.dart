@@ -13,17 +13,18 @@ class DiabetesFormScreen extends StatefulWidget {
 class _DiabetesFormScreenState extends State<DiabetesFormScreen> {
   final _form = GlobalKey<FormState>();
 
+  // ✅ فقط العمر
   final age = TextEditingController(text: '30');
-  final bloodPressure = TextEditingController(text: '120');
-  final glucose = TextEditingController(text: '90');
-  final insulin = TextEditingController(text: '80');
-  final height = TextEditingController(text: '170');
-  final weight = TextEditingController(text: '70');
+
+  // باقي المدخلات حذفناها من الواجهة، بس خليتهم (مش ضروري)؟ لا، شلناهم نهائي.
 
   bool smoking = false;
   bool familyHistory = false;
-  bool physicalActivity = true;
+  bool physicalActivity = true; // افتراضي: نشيط
   String gender = 'Male';
+
+  static const _blue = Color(0xFF2563FF);
+  static const _fill = Color(0xFFEFF6FF);
 
   String _riskLabel(int p) => p >= 70 ? 'High' : (p >= 40 ? 'Medium' : 'Low');
   String _rec(String label) {
@@ -36,11 +37,16 @@ class _DiabetesFormScreenState extends State<DiabetesFormScreen> {
     if (!(_form.currentState?.validate() ?? false)) return;
 
     int pct = 0;
-    pct += (int.tryParse(age.text) ?? 30) ~/ 2;
-    pct += (int.tryParse(glucose.text) ?? 90) ~/ 4;
-    if (smoking) pct += 10;
-    if (familyHistory) pct += 15;
+
+    // ✅ الحساب صار يعتمد على العمر + سويتشات (بسيط)
+    final a = int.tryParse(age.text) ?? 30;
+    pct += (a ~/ 2); // العمر يرفع الخطر شوي
+
+    if (smoking) pct += 12;
+    if (familyHistory) pct += 18;
     if (!physicalActivity) pct += 10;
+
+    // تعديل بسيط عشوائي
     pct = min(100, max(0, pct + Random().nextInt(15) - 7));
 
     final label = _riskLabel(pct);
@@ -58,47 +64,163 @@ class _DiabetesFormScreenState extends State<DiabetesFormScreen> {
     Navigator.pushNamed(context, AppRoutes.result, arguments: entry.toJson());
   }
 
-  InputDecoration _dec(String label) => InputDecoration(labelText: label, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)));
   String? _req(String? v) => (v == null || v.trim().isEmpty) ? 'Required' : null;
+
+  InputDecoration _dec({required String hint}) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: _fill,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _blue, width: 1.2),
+      ),
+    );
+  }
+
+  Widget _label(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      );
+
+  Widget _field({required TextEditingController c}) => SizedBox(
+        height: 36,
+        child: TextFormField(
+          controller: c,
+          keyboardType: TextInputType.number,
+          validator: _req,
+          decoration: _dec(hint: c.text),
+        ),
+      );
+
+  Widget _switchRow(String title, bool value, ValueChanged<bool> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: _blue,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _radio(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Transform.scale(
+            scale: 0.95,
+            child: Radio<String>(
+              value: value,
+              groupValue: gender,
+              onChanged: (v) => setState(() => gender = v ?? 'Male'),
+              activeColor: _blue,
+            ),
+          ),
+          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    age.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Diabetes Form')),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Form(
             key: _form,
-            child: ListView(
+            child: Column(
               children: [
-                TextFormField(controller: age, keyboardType: TextInputType.number, decoration: _dec('Age'), validator: _req),
-                const SizedBox(height: 10),
-                TextFormField(controller: bloodPressure, keyboardType: TextInputType.number, decoration: _dec('Blood Pressure'), validator: _req),
-                const SizedBox(height: 10),
-                TextFormField(controller: glucose, keyboardType: TextInputType.number, decoration: _dec('Blood Glucose Level'), validator: _req),
-                const SizedBox(height: 10),
-                TextFormField(controller: insulin, keyboardType: TextInputType.number, decoration: _dec('Insulin Level'), validator: _req),
-                const SizedBox(height: 10),
-                TextFormField(controller: height, keyboardType: TextInputType.number, decoration: _dec('Height (cm)'), validator: _req),
-                const SizedBox(height: 10),
-                TextFormField(controller: weight, keyboardType: TextInputType.number, decoration: _dec('Weight (kg)'), validator: _req),
+                const SizedBox(height: 18),
+
+                // Back + Title + Settings icon
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                      ),
+                    ),
+                    const Text(
+                      'Diabetes Prediction',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: _blue),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
+                        icon: const Icon(Icons.settings, size: 20, color: _blue),
+                      ),
+                    ),
+                  ],
+                ),
+
                 const SizedBox(height: 10),
 
-                SwitchListTile(title: const Text('Smoking'), value: smoking, onChanged: (v) => setState(() => smoking = v)),
-                SwitchListTile(title: const Text('Family History'), value: familyHistory, onChanged: (v) => setState(() => familyHistory = v)),
-                SwitchListTile(title: const Text('Physical Activity'), value: physicalActivity, onChanged: (v) => setState(() => physicalActivity = v)),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      // ✅ بس العمر
+                      _label('Age'),
+                      _field(c: age),
 
-                const SizedBox(height: 10),
-                const Text('Gender', style: TextStyle(fontWeight: FontWeight.w900)),
-                RadioListTile(title: const Text('Male'), value: 'Male', groupValue: gender, onChanged: (v) => setState(() => gender = v.toString())),
-                RadioListTile(title: const Text('Female'), value: 'Female', groupValue: gender, onChanged: (v) => setState(() => gender = v.toString())),
+                      // اختياري: خليه مثل ما هو (سويتشات + جندر)
+                      _switchRow('Smoking', smoking, (v) => setState(() => smoking = v)),
+                      _switchRow('Family History', familyHistory, (v) => setState(() => familyHistory = v)),
+                      _switchRow('Physical Activity', physicalActivity, (v) => setState(() => physicalActivity = v)),
 
-                const SizedBox(height: 14),
+                      const SizedBox(height: 14),
+                      const Text('Gender', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      _radio('Male', 'Male'),
+                      _radio('Female', 'Female'),
+
+                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+
+                // Bottom button
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(onPressed: _predict, child: const Text('Predict Diabetes')),
+                  height: 56,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _blue,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: _predict,
+                    child: const Text(
+                      'Predict Diabetes',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ),
+
+                const SizedBox(height: 22),
               ],
             ),
           ),

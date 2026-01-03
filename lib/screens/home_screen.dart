@@ -1,10 +1,11 @@
 ﻿import 'package:flutter/material.dart';
 import '../core/app_routes.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class HomeScreenNew extends StatelessWidget {
+  const HomeScreenNew({super.key});
 
   static const _blue = Color(0xFF2563FF);
+  static const _cardBg = Color(0xFFF1F5F9);
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +18,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 18),
 
+              // Title + Settings
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -28,15 +30,16 @@ class HomeScreen extends StatelessWidget {
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: _blue,
-                        fontFamily: 'cursive',
                       ),
                     ),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: IconButton(
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
-                      icon: const Icon(Icons.settings, color: _blue, size: 20),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, AppRoutes.settings),
+                      icon: const Icon(Icons.settings,
+                          color: _blue, size: 20),
                     ),
                   ),
                 ],
@@ -46,7 +49,10 @@ class HomeScreen extends StatelessWidget {
 
               const Text(
                 'Choose a prediction module',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black),
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black),
               ),
 
               const SizedBox(height: 18),
@@ -57,7 +63,8 @@ class HomeScreen extends StatelessWidget {
                     child: _HomeCard(
                       title: 'Heart & Diabetes',
                       imagePath: 'assets/images/heart.jpg',
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.selectDisease),
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.selectDisease),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -65,7 +72,8 @@ class HomeScreen extends StatelessWidget {
                     child: _HomeCard(
                       title: 'Vitamin',
                       imagePath: 'assets/images/vitamin.jpg',
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.selectVitamin),
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.selectVitamin),
                     ),
                   ),
                 ],
@@ -80,12 +88,15 @@ class HomeScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _blue,
                     side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28)),
                   ),
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.history),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.history),
                   child: const Text(
                     'View History',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -132,7 +143,10 @@ class _HomeCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black),
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black),
             ),
           ],
         ),

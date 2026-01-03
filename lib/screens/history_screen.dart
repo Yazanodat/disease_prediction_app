@@ -28,10 +28,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   String _prettyDate(String raw) {
-    // عندك raw مثل "2025-08-12 12:30" أو غيره
-    // نخليه بسيط: أول 10 أحرف = yyyy-mm-dd
-    if (raw.length >= 10) return raw.substring(0, 10);
-    return raw;
+    if (raw.trim().isEmpty) return '';
+    // يدعم "2025-08-12 12:30" أو "2025-08-12T12:30:00"
+    return raw.length >= 10 ? raw.substring(0, 10) : raw;
   }
 
   @override
@@ -82,7 +81,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     // Center logo
                     SizedBox(
                       height: 170,
-                      child: Image.asset('assets/images/logo.jpg', fit: BoxFit.contain),
+                      child: Image.asset(
+                        'assets/images/logo.jpg',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.history, size: 90, color: _blue),
+                      ),
                     ),
 
                     const SizedBox(height: 26),
@@ -134,7 +137,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _WithDataState(BuildContext context) {
-    final e = items.first; // التصميم بالصورة ظاهر عنصر واحد
+    final e = items.first; // نفس تصميم الصورة: عنصر واحد ظاهر
+
+    final bool isHigh = (e.label).toLowerCase().contains('high') || e.percent >= 70;
+    final Color riskColor = isHigh ? Colors.red : _blue;
 
     return Column(
       children: [
@@ -143,8 +149,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Emoji / icon مثل الصورة
-            const Text('💗', style: TextStyle(fontSize: 18)),
+            Text(isHigh ? '💗' : '🩺', style: const TextStyle(fontSize: 18)),
             const SizedBox(width: 8),
             Text(
               '${e.type} Prediction',
@@ -205,7 +210,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 alignment: Alignment.center,
                 child: Text(
                   '${e.percent}%',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.red),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: riskColor),
                 ),
               ),
             ),
@@ -257,3 +262,4 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 }
+

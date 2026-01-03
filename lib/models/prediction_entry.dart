@@ -1,8 +1,8 @@
 class PredictionEntry {
-  final String type; // Heart / Diabetes / Vitamin B12
-  final String date; // simple string
-  final int percent; // 0..100
-  final String label; // Low/Medium/High
+  final String type;
+  final String date;
+  final int percent;
+  final String label;
   final String recommendation;
 
   PredictionEntry({
@@ -21,11 +21,13 @@ class PredictionEntry {
         'recommendation': recommendation,
       };
 
-  factory PredictionEntry.fromJson(Map<String, dynamic> json) => PredictionEntry(
-        type: (json['type'] ?? '').toString(),
-        date: (json['date'] ?? '').toString(),
-        percent: int.tryParse((json['percent'] ?? 0).toString()) ?? 0,
-        label: (json['label'] ?? '').toString(),
-        recommendation: (json['recommendation'] ?? '').toString(),
-      );
+  factory PredictionEntry.fromJson(Map<String, dynamic> json) {
+    return PredictionEntry(
+      type: json['type'] ?? '',
+      date: json['date'] ?? '',
+      percent: json['percent'] ?? 0,
+      label: json['label'] ?? '',
+      recommendation: json['recommendation'] ?? '',
+    );
+  }
 }
